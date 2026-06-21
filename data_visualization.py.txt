@@ -1,0 +1,107 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+import seaborn as sns
+import warnings
+warnings.filterwarnings('ignore')
+ 
+# =============================================
+# STEP 1: Dataset Load karna
+# =============================================
+print("=" * 50)
+print("DATA VISUALIZATION DASHBOARD")
+print("=" * 50)
+ 
+df = pd.read_csv('styles.csv', on_bad_lines='skip')
+print(f"\n✅ Dataset load ho gaya! Total rows: {len(df)}")
+ 
+# =============================================
+# STEP 2: Dashboard Style Setup
+# =============================================
+sns.set_style("whitegrid")
+palette = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+           '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9']
+ 
+# Bara figure banayen jisme multiple charts honge (dashboard style)
+fig = plt.figure(figsize=(18, 12))
+fig.suptitle('Fashion Products — Data Visualization Dashboard',
+             fontsize=22, fontweight='bold', y=0.98, color='#1a1a2e')
+ 
+gs = gridspec.GridSpec(3, 3, figure=fig, hspace=0.45, wspace=0.35)
+ 
+# =============================================
+# Chart 1: Gender Distribution (Pie) — Top Left
+# =============================================
+if 'gender' in df.columns:
+    ax1 = fig.add_subplot(gs[0, 0])
+    gender_data = df['gender'].value_counts()
+    ax1.pie(gender_data.values, labels=gender_data.index, autopct='%1.0f%%',
+            colors=palette, startangle=90, textprops={'fontsize': 9})
+    ax1.set_title('Gender Distribution', fontsize=12, fontweight='bold')
+ 
+# =============================================
+# Chart 2: Top Categories (Bar) — Top Middle
+# =============================================
+if 'masterCategory' in df.columns:
+    ax2 = fig.add_subplot(gs[0, 1])
+    cat_data = df['masterCategory'].value_counts().head(6)
+    ax2.barh(cat_data.index[::-1], cat_data.values[::-1], color=palette[:len(cat_data)])
+    ax2.set_title('Top Categories', fontsize=12, fontweight='bold')
+    ax2.set_xlabel('Count', fontsize=9)
+ 
+# =============================================
+# Chart 3: Season Distribution (Bar) — Top Right
+# =============================================
+if 'season' in df.columns:
+    ax3 = fig.add_subplot(gs[0, 2])
+    season_data = df['season'].value_counts()
+    ax3.bar(season_data.index, season_data.values,
+            color=['#FF6B6B', '#4ECDC4', '#F7DC6F', '#BB8FCE'])
+    ax3.set_title('Products per Season', fontsize=12, fontweight='bold')
+    ax3.set_ylabel('Count', fontsize=9)
+    plt.setp(ax3.get_xticklabels(), rotation=20, ha='right', fontsize=8)
+ 
+# =============================================
+# Chart 4: Top Colors (Horizontal Bar) — Middle (wide)
+# =============================================
+if 'baseColour' in df.columns:
+    ax4 = fig.add_subplot(gs[1, :2])
+    color_data = df['baseColour'].value_counts().head(10)
+    bars = ax4.barh(color_data.index[::-1], color_data.values[::-1],
+                     color=palette[:len(color_data)])
+    ax4.set_title('Top 10 Popular Colors', fontsize=12, fontweight='bold')
+    ax4.set_xlabel('Number of Products', fontsize=9)
+ 
+# =============================================
+# Chart 5: Year Trend (Line) — Middle Right
+# =============================================
+if 'year' in df.columns:
+    ax5 = fig.add_subplot(gs[1, 2])
+    year_data = df['year'].value_counts().sort_index()
+    ax5.plot(year_data.index, year_data.values, marker='o',
+              color='#FF6B6B', linewidth=2)
+    ax5.fill_between(year_data.index, year_data.values, alpha=0.3, color='#FF6B6B')
+    ax5.set_title('Yearly Trend', fontsize=12, fontweight='bold')
+    ax5.set_ylabel('Count', fontsize=9)
+    plt.setp(ax5.get_xticklabels(), rotation=30, fontsize=8)
+ 
+# =============================================
+# Chart 6: Gender vs Category Heatmap — Bottom (wide)
+# =============================================
+if 'gender' in df.columns and 'masterCategory' in df.columns:
+    ax6 = fig.add_subplot(gs[2, :])
+    cross_tab = pd.crosstab(df['gender'], df['masterCategory'])
+    sns.heatmap(cross_tab, annot=True, fmt='d', cmap='YlOrRd', ax=ax6,
+                cbar_kws={'label': 'Number of Products'})
+    ax6.set_title('Gender vs Category — Heatmap', fontsize=12, fontweight='bold')
+ 
+# =============================================
+# STEP 3: Save Dashboard
+# =============================================
+plt.savefig('dashboard.png', dpi=200, bbox_inches='tight', facecolor='white')
+plt.close()
+ 
+print(f"\n✅ Dashboard ban gaya!")
+print(f"📁 File save ho gayi: dashboard.png")
+print(f"\n🎯 Ye file GitHub repository me upload kar dein.")
+print(f"🚀 Task 3 complete!")
